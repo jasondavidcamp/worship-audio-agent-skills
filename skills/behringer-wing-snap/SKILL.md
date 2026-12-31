@@ -5,6 +5,8 @@ description: Inspect and analyze Behringer WING .snap mixer snapshot JSON files.
 
 # Behringer WING Snap
 
+In commands, `<skill-dir>` is the folder that holds this file. Replace it with the full path.
+
 ## Safety Workflow
 
 Treat `.snap` files as mixer snapshots that may represent a live console state.
@@ -21,13 +23,13 @@ Treat `.snap` files as mixer snapshots that may represent a live console state.
 Use `scripts/inspect_wing_snap.py` for a compact report:
 
 ```powershell
-& "<python>" scripts/inspect_wing_snap.py "<path-to-snapshot.snap>"
+& "<python>" "<skill-dir>/scripts/inspect_wing_snap.py" "<path-to-snapshot.snap>"
 ```
 
 When comparing to SuperRack:
 
 ```powershell
-& "<python>" scripts/inspect_wing_snap.py "<path-to-snapshot.snap>" --superrack "<path-to-session.sprk>"
+& "<python>" "<skill-dir>/scripts/inspect_wing_snap.py" "<path-to-snapshot.snap>" --superrack "<path-to-session.sprk>"
 ```
 
 Read `references/wing-snap-structure.md` when you need field notes, learned path meanings, or comparison cautions.

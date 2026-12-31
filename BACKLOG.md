@@ -1,5 +1,18 @@
 # Backlog
 
+Ideas that are not decided or started.
+
+## Rehearsal dashboard
+
+A screen that samples the sound during rehearsal, probably from a room mic, and shows suggestions with the reason behind each one: "clipping on this channel", "the vocals look harsh, consider a de-esser". It suggests and never takes control.
+
+It would be a separate project that uses these skills. This repository stays the judgment only. Open questions:
+
+- Is a dashboard the right form at all?
+- How does it get the sound? A room mic hears what the congregation hears but cannot tell which channel is at fault. Console or plug-in host tools could fill that gap.
+- Not every agent can hear audio, so something has to measure it first. `mix-render-diagnostics` measures saved files, not a live signal.
+- Who is it for? The engineer at the desk first, perhaps a volunteer later.
+
 ## Mix Render Diagnostics
 
 ### Optional external feedback experiment

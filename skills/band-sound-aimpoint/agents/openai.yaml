@@ -1,4 +1,0 @@
-interface:
-  display_name: "Band Sound Aimpoint"
-  short_description: "Write sound briefs and calibrate listening preferences."
-  default_prompt: "Use $band-sound-aimpoint to describe the desired sound, define an audible test, choose optional reference audio and keep confirmed preferences local."

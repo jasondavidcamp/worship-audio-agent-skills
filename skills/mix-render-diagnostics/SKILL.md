@@ -5,11 +5,13 @@ description: Analyze rendered audio, stems, references, and delivery exports to 
 
 # Mix Render Diagnostics
 
+In commands, `<skill-dir>` is the folder that holds this file. Replace it with the full path.
+
 ## Purpose
 
 Use this skill to turn rendered audio evidence into repeatable diagnostic decisions: what changed, what failed, what still needs listening, and what next reversible test should be run.
 
-This skill starts after audio files exist. It does not operate DAWs, modify plugin chains, manage REAPER render settings, or edit SuperRack sessions. If the source is still inside a host, first use the relevant host skill to create trustworthy WAVs or stems; for REAPER work use `reaper-session-automation`.
+This skill starts after audio files exist. It does not operate a console, DAW or plug-in host. If the sound is still inside one of those, first record or render a trustworthy WAV or stem.
 
 This skill does not own emotional target language or live-chain design. Translate subjective reports into measurable or inspectable hypotheses such as clipping, loudness drift, flattened crest factor, transient loss, high-band excess, low-mid buildup, mono loss, side-energy imbalance, phase damage, codec artifacts, excessive reverb tail, or lost intelligibility.
 
@@ -44,7 +46,7 @@ For compression, prefer direct gain-reduction metering for the relevant stage on
 
 2. Prepare comparisons:
    - Prefer a section manifest when the same sections will be reused across candidates.
-   - Rendered candidates should already be trustworthy WAVs or stems. If a file is missing, silent, the wrong duration, or host-render provenance is uncertain, send the task back to the host automation skill before analysis.
+   - Rendered candidates should already be trustworthy WAVs or stems. If a file is missing, silent, the wrong duration, or host-render provenance is uncertain, record or render it again before analysis.
    - Always include a known-good baseline when screening a candidate batch.
    - For delivery-risk checks, run a codec roundtrip only after the WAV passes basic render/artifact/headroom checks.
 
@@ -68,7 +70,7 @@ For compression, prefer direct gain-reduction metering for the relevant stage on
 5. Prepare handoff:
    - Keep the report tied to file paths, section names, and exact timestamps.
    - State what is evidence, what is inference, and what still needs listening.
-   - Hand DAW/session changes to the relevant host skill and SuperRack file edits to `superrack-session-files`.
+   - Describe the change to make. Leave making it to the operator or the tool that controls the host.
 
 ## Run Log Shape
 
@@ -115,55 +117,52 @@ candidates:
 Run a quick WAV metric pass:
 
 ```powershell
-& "<python>" scripts/analyze_wav.py "<render.wav>" --pretty
+& "<python>" "<skill-dir>/scripts/analyze_wav.py" "<render.wav>" --pretty
 ```
 
 Score a bass candidate against a bass reference stem:
 
 ```powershell
-& "<python>" scripts/reference_score.py --source bass --candidate "C:\path\candidate-bass.wav" --reference "C:\path\reference-bass.wav" --pretty
+& "<python>" "<skill-dir>/scripts/reference_score.py" --source bass --candidate "C:\path\candidate-bass.wav" --reference "C:\path\reference-bass.wav" --pretty
 ```
 
 Score a kick candidate against a kick reference or extracted kick-hit WAV:
 
 ```powershell
-& "<python>" scripts/reference_score.py --source kick --candidate "C:\path\candidate-kick.wav" --reference "C:\path\kick-hit-reference.wav" --pretty
+& "<python>" "<skill-dir>/scripts/reference_score.py" --source kick --candidate "C:\path\candidate-kick.wav" --reference "C:\path\kick-hit-reference.wav" --pretty
 ```
 
 Compatibility wrapper:
 
 ```powershell
-& "<python>" scripts/bass_reference_score.py --candidate "C:\path\candidate-bass.wav" --reference "C:\path\reference-bass.wav" --pretty
+& "<python>" "<skill-dir>/scripts/bass_reference_score.py" --candidate "C:\path\candidate-bass.wav" --reference "C:\path\reference-bass.wav" --pretty
 ```
 
 Run a static/artifact gate against a known-good snippet:
 
 ```powershell
-& "<python>" scripts/artifact_gate.py "<candidate-snippet.wav>" --baseline "<known-good-snippet.wav>" --pretty
+& "<python>" "<skill-dir>/scripts/artifact_gate.py" "<candidate-snippet.wav>" --baseline "<known-good-snippet.wav>" --pretty
 ```
 
 Generate a section-aware diagnostic report:
 
 ```powershell
-& "<python>" scripts/render_diagnostic_report.py --candidate "C:\path\candidate.wav" --baseline "C:\path\baseline.wav" --reference "C:\path\reference.wav" --section "verse:45:75" --section "chorus:90:120" --md-output "C:\path\report.md" --json-output "C:\path\report.json"
+& "<python>" "<skill-dir>/scripts/render_diagnostic_report.py" --candidate "C:\path\candidate.wav" --baseline "C:\path\baseline.wav" --reference "C:\path\reference.wav" --section "verse:45:75" --section "chorus:90:120" --md-output "C:\path\report.md" --json-output "C:\path\report.json"
 ```
 
 Generate the same report from a section manifest:
 
 ```powershell
-& "<python>" scripts/render_diagnostic_report.py --candidate "C:\path\candidate.wav" --baseline "C:\path\baseline.wav" --section-manifest "C:\path\sections.yaml" --md-output "C:\path\report.md"
+& "<python>" "<skill-dir>/scripts/render_diagnostic_report.py" --candidate "C:\path\candidate.wav" --baseline "C:\path\baseline.wav" --section-manifest "C:\path\sections.yaml" --md-output "C:\path\report.md"
 ```
 
 Run a codec roundtrip and optional delivery-risk report:
 
 ```powershell
-& "<python>" scripts/codec_roundtrip.py "C:\path\candidate.wav" --codec aac --bitrate 192k --section-manifest "C:\path\sections.yaml" --report-md "C:\path\codec-report.md" --pretty
+& "<python>" "<skill-dir>/scripts/codec_roundtrip.py" "C:\path\candidate.wav" --codec aac --bitrate 192k --section-manifest "C:\path\sections.yaml" --report-md "C:\path\codec-report.md" --pretty
 ```
 
 ## Related Skills
 
-- Use `reaper-session-automation` when the work involves REAPER projects, tracks, FX, render settings, snippets, `.rpp` files, or REAPER-to-SuperRack exports.
 - Use `live-worship-mix-engineering` to translate diagnostics into brand-neutral live worship mix moves.
 - Use `band-sound-aimpoint` when subjective taste, artist reference targets, or worship style aimpoints drive the decision.
-- Use `waves-live-plugin-chains` when the question is which Waves plugin or chain to try.
-- Use `superrack-session-files` when the task becomes SuperRack `.sprk` inspection, patching, or validation.

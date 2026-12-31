@@ -3,32 +3,28 @@
 import hashlib
 import json
 import math
-import os
 import secrets
 import sys
 from pathlib import Path
 
-from . import ROOT
+import numpy as np
+import soundfile as sf
 
-os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".mixlab" / "mpl"))
-os.environ.setdefault("NUMBA_CACHE_DIR", str(ROOT / ".mixlab" / "numba"))
-os.environ.setdefault("MPLBACKEND", "Agg")
-sys.path.insert(0, str(ROOT / "skills" / "mix-render-diagnostics" / "scripts"))
+from . import SKILLS
+from .measure import (
+    BUSES,
+    compare,
+    group_stems,
+    load_topology,
+    loudness,
+    measure,
+    raised_issues,
+    true_peak,
+)
+
+sys.path.insert(0, str(SKILLS / "mix-render-diagnostics" / "scripts"))
 
 import artifact_gate  # noqa: E402
-import numpy as np  # noqa: E402
-import soundfile as sf  # noqa: E402
-from sounding_board.analysis.analyzer import MixAnalyzer  # noqa: E402
-from sounding_board.analysis.dsp import (
-    compute_audio_metrics,
-    compute_loudness_metrics,
-    compute_true_peak_dbfs,
-)  # noqa: E402
-from sounding_board.models.analysis import AudioFileAnalysis, MixAnalysis  # noqa: E402
-from sounding_board.models.reference import ReferenceAggregate, ReferenceLibrary, ReferenceProfile  # noqa: E402
-from sounding_board.reference.comparator import ReferenceComparator  # noqa: E402
-from sounding_board.reporting.html_report import HtmlReportGenerator  # noqa: E402
-from sounding_board.topology import load_mix_topology  # noqa: E402
 
 
 def save(path, content):
@@ -48,13 +44,8 @@ def read_clip(path):
         raise ValueError(f"Truncated or nonfinite audio in {path.name}")
     if np.max(np.abs(samples)) >= 1 or np.max(np.abs(samples.mean(axis=1))) < 1e-5:
         raise ValueError(f"Clipping, silence or mono cancellation in {path.name}")
-    metrics = compute_audio_metrics(samples.T, sr)
-    if (
-        metrics.lufs is None
-        or not math.isfinite(metrics.lufs)
-        or metrics.true_peak_dbfs is None
-        or metrics.true_peak_dbfs >= 0
-    ):
+    metrics = measure(samples, sr)
+    if metrics["lufs"] is None or metrics["true_peak_dbtp"] >= 0:
         raise ValueError(f"Unmeasurable loudness or insufficient headroom in {path.name}")
     windows = artifact_gate.window_metrics(samples, sr, 1)
     if len(samples) % sr:
@@ -62,18 +53,18 @@ def read_clip(path):
         tail.update(start_s=info.duration - 1, end_s=info.duration)
         windows.append(tail)
     gate = dict(
-        peak_dbfs=metrics.peak_dbfs, windows=windows, sample_rate=sr, channels=info.channels
+        peak_dbfs=metrics["peak_dbfs"], windows=windows, sample_rate=sr, channels=info.channels
     )
     return samples, metrics, gate
 
 
 def write_clip(path, samples, metrics, target):
-    gain = target - metrics.lufs
-    sr = metrics.sample_rate
+    gain = target - metrics["lufs"]
+    sr = metrics["sample_rate"]
     sf.write(path, samples * (10 ** (gain / 20)), sr, subtype="PCM_16")
     printed, _ = sf.read(path, dtype="float32", always_2d=True)
-    measured = compute_loudness_metrics(printed.T, sr).integrated_lufs
-    peak = compute_true_peak_dbfs(printed.T)
+    measured = loudness(printed, sr)
+    peak = true_peak(printed)
     if measured is None or abs(measured - target) > 0.1 or peak > -1.0:
         raise ValueError("Listening copy failed loudness or true-peak verification")
     return dict(
@@ -88,7 +79,7 @@ def stem_sets(stems, paths, clips, candidate_count, topology):
     """Measure aligned prints at source gain. Keep stems outside the blind pack."""
     if topology and not stems:
         raise ValueError("Supply --stems with --topology")
-    layout = load_mix_topology(topology) if topology else None
+    rules = load_topology(topology) if topology else BUSES
     analyses = {}
     for raw_index, raw_folder in stems or []:
         index = int(raw_index)
@@ -103,11 +94,11 @@ def stem_sets(stems, paths, clips, candidate_count, topology):
         if not files or len(files) != len(set(files)) or set(files).intersection(paths):
             raise ValueError("Use a separate folder containing only distinct stem WAVs")
         samples, metrics, _ = clips[index]
-        measured = []
+        measured = {}
         for path in files:
             info = sf.info(path)
             if (
-                info.samplerate != metrics.sample_rate
+                info.samplerate != metrics["sample_rate"]
                 or info.frames != len(samples)
                 or info.channels not in (1, 2)
             ):
@@ -115,14 +106,9 @@ def stem_sets(stems, paths, clips, candidate_count, topology):
             data, sr = sf.read(path, dtype="float32", always_2d=True)
             if len(data) != info.frames or not np.isfinite(data).all() or np.max(np.abs(data)) >= 1:
                 raise ValueError(f"Check truncated, invalid or clipped stem {path.name}")
-            measured.append(
-                AudioFileAnalysis(
-                    path=path, name=path.stem, metrics=compute_audio_metrics(data.T, sr)
-                )
-            )
-        mix = AudioFileAnalysis(path=paths[index], name=f"source-{index}", metrics=metrics)
-        analyses[index] = MixAnalyzer.group_stems(mix, measured, layout)
-        if not any(bus.bus != "master" for bus in analyses[index].buses):
+            measured[path.stem] = data
+        analyses[index] = group_stems(measured, metrics["sample_rate"], rules)
+        if not analyses[index]["buses"]:
             raise ValueError(f"No stems matched for mix {index}. Check --topology")
     return analyses
 
@@ -182,7 +168,7 @@ def prepare(
         samples, metrics, gate = read_clip(path)
         is_ref = reference is not None and i == len(paths) - 1
         if i and not is_ref:
-            if samples.shape != clips[0][0].shape or metrics.sample_rate != clips[0][1].sample_rate:
+            if samples.shape != clips[0][0].shape or metrics["sample_rate"] != clips[0][1]["sample_rate"]:
                 raise ValueError("Use identical section lengths, sample rates and channel counts")
             if any(np.array_equal(samples, prior[0]) for prior in clips):
                 raise ValueError("Duplicate input audio. Check render source, FX enable and bypass")
@@ -193,7 +179,7 @@ def prepare(
 
     grouped = stem_sets(stems, paths, clips, len(candidates), topology)
     # Apply the same loudness target to every excerpt, lowering it for peak headroom.
-    target = min(-18.0, *(m.lufs - m.true_peak_dbfs - 1.1 for _, m, _ in clips))
+    target = min(-18.0, *(m["lufs"] - m["true_peak_dbtp"] - 1.1 for _, m, _ in clips))
     rng = secrets.SystemRandom()
     order = list(range(len(candidates) + 1))
     if hidden_repeat:
@@ -203,16 +189,6 @@ def prepare(
     # In hybrid mode the anchor illustrates a trait, not a whole-file metric target.
     match_audio = aimpoint["mode"] == "reference-driven"
     target_id = len(paths) - 1 if match_audio else 0
-    ref = ReferenceProfile(
-        name="Reference" if match_audio else "Baseline",
-        source_path=paths[target_id],
-        metrics=clips[target_id][1],
-    )
-    library = ReferenceLibrary(
-        name=ref.name,
-        profiles=[ref],
-        aggregate=ReferenceAggregate(source_count=1, metrics=ref.metrics),
-    )
     run.mkdir(parents=True, exist_ok=False)
     blind = run / "blind"
     private = run / "private"
@@ -221,18 +197,21 @@ def prepare(
     sources = []
     for i, (samples, metrics, gate) in enumerate(clips):
         role = "baseline" if i == 0 else "reference" if i > len(candidates) else "candidate"
-        analysis = grouped.get(i) or MixAnalysis(
-            mix=AudioFileAnalysis(path=paths[i], name=f"{role}-{i}", metrics=metrics)
-        )
-        comparison = ReferenceComparator().compare(analysis, library)
-        report = private / f"source-{i}.html"
-        # Keep baseline deltas and bus estimates private. A similarity score
-        # against the starting point cannot evaluate a written goal.
-        HtmlReportGenerator().generate(
-            analysis, comparison if match_audio else None, library if match_audio else None, report
-        )
+        target_samples, target_metrics, _ = clips[target_id]
+        comparison = {
+            "target": "Reference" if match_audio else "Baseline",
+            "changes": compare(metrics, target_metrics),
+        }
         if i in grouped:
-            save(private / f"source-{i}.analysis.json", analysis.model_dump(mode="json"))
+            comparison["bus_estimates"] = raised_issues(
+                samples, metrics, target_samples, target_metrics, grouped[i]
+            )
+        # Keep deltas and bus estimates private until review.
+        report = private / f"source-{i}.json"
+        save(
+            report,
+            {"role": role, "metrics": metrics, "comparison": comparison, "stems": grouped.get(i)},
+        )
         labels = [k for k, n in mapping.items() if n == i] or ["Reference"]
         matched = write_clip(blind / f"{labels[0]}.wav", samples, metrics, target)
         if len(labels) == 2:
@@ -241,11 +220,8 @@ def prepare(
             dict(
                 role=role,
                 path=str(paths[i]),
-                metrics=metrics.model_dump(mode="json"),
-                comparison=comparison.model_dump(
-                    mode="json", exclude=None if match_audio else {"score"}
-                ),
-                bus_analysis=f"source-{i}.analysis.json" if i in grouped else None,
+                comparison=comparison,
+                bus_analysis=report.name if i in grouped else None,
                 report=report.name,
                 gate="PASS",
                 **matched,
@@ -288,7 +264,7 @@ def prepare(
         question=question,
         labels=list(mapping),
         hidden_repeat=hidden_repeat,
-        duration=clips[0][1].duration_seconds,
+        duration=len(clips[0][0]) / clips[0][1]["sample_rate"],
         reference=bool(reference),
         aimpoint=aimpoint,
     )

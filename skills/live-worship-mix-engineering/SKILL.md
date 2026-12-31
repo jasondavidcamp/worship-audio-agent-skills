@@ -37,9 +37,7 @@ For Mix Lab use [rule-based iteration](../../workflows/mix-lab.md#rule-based-ite
 ## Routing Map
 
 - Aimpoint, reference matching, style vocabulary, taste calls, or preference memory: use `band-sound-aimpoint`.
-- REAPER staging, render settings, short snippet renders, and session-state reports: use `reaper-session-automation`.
 - Render diagnostics, artifact gates, codec/true-peak/crest/mid-side evidence: use `mix-render-diagnostics`.
-- Waves/SuperRack-compatible plugin choices: use `waves-live-plugin-chains`; `.sprk` or `.xps` inspection/patching: use `superrack-session-files`.
 - Common vocal, band, drum, effects, gate, or master next moves: read `references/next-move-map.md`.
 - For vocal diagnosis, planning and post-reveal review, read [Vocal engineering](references/vocal-engineering.md). Use its course examples and checks to choose a test that fits the symptom and output path. Optional local notes in `.mixlab/guidance/vocals.md` can add detail. Keep diagnoses, settings and source notes out of blind listening.
 - Scoring, ranking, or "what is weak?": read `references/rubric.md`, `references/section-analysis.md`, and `references/analysis-blind-spots.md`.
@@ -54,18 +52,13 @@ For Mix Lab use [rule-based iteration](../../workflows/mix-lab.md#rule-based-ite
 - Speech/music handoffs, videos, prayers, mute groups, pads, reverbs, snapshots, or service-state flow: read `references/service-flow-transition-playbook.md`.
 - Repeatable Sundays, volunteer workflows, virtual soundcheck, team review, and template changes: read `references/volunteer-safe-consistency-playbook.md`.
 
-## Plugin-Specific Paths
+## Staying brand-neutral
 
-Keep this skill brand-neutral. For plugin-specific choices, switch skills:
-
-- Use `waves-live-plugin-chains` for Waves, SuperRack, LV1/SuperRack-compatible, or REAPER-staged Waves chains that must transfer to a live host.
-- Use `superrack-session-files` only for SuperRack `.sprk`/`.xps` file inspection, validation, or patching.
+Name processing by its role and starting amount, so the advice works on any console or plug-in host. When the operator uses a specific product and an optional gear skill for it is installed, hand over the chosen role and let that skill pick the product's controls.
 
 ## Related Skills
 
+- `worship-sound-coach`: the first stop for a live question, and the format for suggesting a change.
 - `band-sound-aimpoint`: define the musical target, interpret taste calls, and maintain deployment-local preference rules.
-- `reaper-session-automation`: stage plugins, manage render settings, and produce trustworthy REAPER snippets or session reports.
-- `mix-render-diagnostics`: analyze rendered candidates and compare measured results after trustworthy files exist.
-- `waves-live-plugin-chains`: choose Waves plugin chains when Waves/SuperRack is part of the actual workflow.
-- `superrack-session-files`: inspect or patch SuperRack sessions and `.xps` rack presets.
-- `behringer-wing-snap`: bring WING routing/topology back into scope for church deployment.
+- `mix-render-diagnostics`: analyze recordings and compare measured results after trustworthy files exist.
+- `mix-critical-listening`: settle a choice between versions by ear.

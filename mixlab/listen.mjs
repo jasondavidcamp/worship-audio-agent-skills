@@ -1,4 +1,4 @@
-// Pass only the selected listening copies to the current Codex model.
+// Pass only the selected listening copies to a model that can hear, through a Node REPL with emitAudio.
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 

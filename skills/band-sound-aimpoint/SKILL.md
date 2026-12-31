@@ -5,6 +5,8 @@ description: Write language-first sound briefs for worship vocals, instruments, 
 
 # Band Sound Aimpoint
 
+In commands, `<skill-dir>` is the folder that holds this file. Replace it with the full path.
+
 ## Purpose
 
 Describe the desired sound in plain language first. Use blind listening to assess the result, measurement to investigate it and local taste history to guide the next test. Bring in a recording only when it serves a specific purpose.
@@ -51,7 +53,7 @@ For vocals follow [vocal decision authority](../../workflows/mix-lab.md#vocal-de
    - Save the profile in a private deployment or run folder.
 
 4. Compare the candidate render:
-   - Use the same kind of section from a trustworthy REAPER render, stem, or other source.
+   - Use the same kind of section from a trustworthy render, stem, or other recording.
    - Loudness-match the baseline, candidates and any optional audio anchor before judging tone.
    - After blind listening, use broad bands and dynamics to investigate specific audible events.
    - For bass-guitar stem aimpoints against a chosen reference, use `mix-render-diagnostics/scripts/reference_score.py --source bass` when the user wants no-human automated test points beyond section matching.
@@ -61,13 +63,13 @@ For vocals follow [vocal decision authority](../../workflows/mix-lab.md#vocal-de
 5. Turn analysis into moves:
    - Recommend small, reversible changes first.
    - Tie each suggestion to the aimpoint: "more lead-forward," "less low-mid cloud," "more acoustic transient," "less cymbal edge."
-   - When host/session automation is needed, use `reaper-session-automation`; when rendered-audio comparison is needed, use `mix-render-diagnostics`.
+   - When rendered-audio comparison is needed, use `mix-render-diagnostics`.
 
 6. Capture taste feedback:
    - Ask for small A/B taste calls when two candidates trade clarity, warmth, vocal pocket, BGV blend, ambience, or band energy.
    - Read any deployment-local taste-call log before interpreting a taste call when one exists.
    - Convert the user's reaction into a reusable rule, not just a one-off note.
-   - Export the resulting aimpoint or preference rule in concrete mix language that `live-worship-mix-engineering`, `mix-render-diagnostics`, or `waves-live-plugin-chains` can consume.
+   - Export the resulting aimpoint or preference rule in concrete mix language that `live-worship-mix-engineering` or `mix-render-diagnostics` can consume.
    - Let `live-worship-mix-engineering` handle detailed diagnosis and practical next-move selection after the taste preference has been translated into an aimpoint.
 
 ## Taste Call Ownership
@@ -96,7 +98,7 @@ Do not let render metrics overrule a confirmed taste rule unless the render has 
 
 For vocals consider warmth, intelligibility, dynamic consistency, expression, sibilance and fatigue, singer identity and congregational fit separately. Select only the dimensions this passage can test. Use a separate question for each important tradeoff. Evaluate placement and singability with the band.
 
-Use `mix-critical-listening` to hear the audio before opening measurements. A timestamped finding can survive an uncertain preference. A missed or unidentified repeat leaves the comparison inconclusive. A correct repeat supports a tie or a provisional preference for human review. One hit can be chance. Check another phrase and the mix before recommending a change.
+Use `mix-critical-listening` so the listener hears the audio before anyone opens the measurements. A timestamped finding can survive an uncertain preference. A missed or unidentified repeat leaves the comparison inconclusive. A correct repeat supports a tie or a provisional preference for human review. One hit can be chance. Check another phrase and the mix before recommending a change.
 
 Record each pass in the private log. For example, “Quiet endings, verse at 0:08. Both takes keep the final word audible. Repeat uncertain. Low confidence. Keep the current setting and check the next entrance.” When audio is unavailable, record listening pending. Never infer a preference from measurements alone.
 
@@ -125,32 +127,32 @@ Use the user's direct taste calls for the church's acceptable vocal level, BGV b
 Run a reference analysis:
 
 ```powershell
-& "<python>" scripts/analyze_reference_audio.py "<audio-file>" --pretty
+& "<python>" "<skill-dir>/scripts/analyze_reference_audio.py" "<audio-file>" --pretty
 ```
 
 Run an optional Essentia pass:
 
 ```powershell
-& "<python>" scripts/analyze_reference_audio.py "<audio-file>" --essentia --pretty
+& "<python>" "<skill-dir>/scripts/analyze_reference_audio.py" "<audio-file>" --essentia --pretty
 ```
 
 Run a drum-focused pass:
 
 ```powershell
-& "<python>" scripts/analyze_drum_reference.py "<drum-stem-or-render.wav>" --pretty
+& "<python>" "<skill-dir>/scripts/analyze_drum_reference.py" "<drum-stem-or-render.wav>" --pretty
 ```
 
 Extract a private kick-hit aimpoint from a full drum-kit stem:
 
 ```powershell
-& "<python>" scripts/extract_kick_aimpoint_from_drum_stem.py "<drum-kit-reference.wav>" --json-output "<scratch>\\kick-aimpoint.json" --extract-wav "<scratch>\\kick-hit-reference.wav" --pretty
+& "<python>" "<skill-dir>/scripts/extract_kick_aimpoint_from_drum_stem.py" "<drum-kit-reference.wav>" --json-output "<scratch>\\kick-aimpoint.json" --extract-wav "<scratch>\\kick-hit-reference.wav" --pretty
 ```
 
 Keep the generated JSON/WAV in a private scratch folder. Do not commit copyrighted reference audio or extracted hit montages.
 
 The script accepts formats readable by the installed audio stack, including WAV and many M4A/AAC files when backend support is present.
 
-If Python cannot decode an M4A/AAC reference, use REAPER as a private decoder: create a temporary item from the source, apply/glue it to WAV, copy the WAV to a scratch analysis folder, and delete the temporary REAPER track/item. Do not store copyrighted reference audio inside the skill folder.
+If Python cannot decode an M4A/AAC reference, convert it to WAV with any audio tool, in a private scratch folder. Do not store copyrighted reference audio inside the skill folder.
 
 Essentia note: native Windows Python often cannot install Essentia bindings. Use the normal librosa/LUFS analysis on Windows, or run the same script in WSL/Linux when Essentia descriptors are needed. A typical WSL call looks like:
 
@@ -160,8 +162,5 @@ wsl.exe -d Ubuntu -- /path/to/venv/bin/python "/mnt/c/path/to/skills/band-sound-
 
 ## Related Skills
 
-- Use `reaper-session-automation` for REAPER staging, snippet renders, and session-state reports.
 - Use `mix-render-diagnostics` for rendered-audio diagnostics and candidate ranking after trustworthy files exist.
-- Use `live-worship-mix-engineering` for section diagnosis, plugin-chain judgment, and next-move selection after the aimpoint or taste rule is known.
-- Use `waves-live-plugin-chains` when the aimpoint needs to become Waves plugin-chain choices.
-- Use `superrack-session-files` only after an approved candidate needs to move into a Waves SuperRack session file.
+- Use `live-worship-mix-engineering` for section diagnosis and next-move selection after the aimpoint or taste rule is known.

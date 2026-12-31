@@ -21,7 +21,7 @@ Portable visual notes learned from SuperRack Performer screenshots. Treat rack n
 
 ## Controller setup
 
-Use the [bridge's controller notes](../../../external/waves-superrack-mcp/docs/superrack-ui.md#setup--controllers-view) for controller status and visual cues. A selected port alone does not confirm connectivity. Verify the current screen before interpreting a control or slot.
+A selected controller port alone does not confirm connectivity. Verify the current screen before interpreting a control or slot.
 
 ## F6-RTA Visual Cues
 

@@ -5,10 +5,10 @@ Use this as a generic checklist for REAPER automation through direct `reapy` fir
 ## Typical Setup
 
 - Install `python-reapy` into a dedicated or default Python environment used for REAPER automation.
-- Store the working interpreter path in a private local config such as `~/.codex/local/reaper-python.txt`. Do not commit workstation-specific Python paths to the public skill repo.
+- Store the working interpreter path in a private local config such as `~/.config/worship-audio/reaper-python.txt`. Do not commit workstation-specific Python paths to the public skill repo.
 - Install or clone the REAPER MCP/reapy integration in a local tools directory.
 - Create a Python virtual environment for the MCP server and install its dependencies.
-- Register the MCP command in the agent's config.
+- Register it with your agent, for example `claude mcp add` or `codex mcp add`.
 - Run `reapy.config.configure_reaper(...)` so REAPER has the web interface and `activate_reapy_server.py` ReaScript action.
 - Restart REAPER after configuration before external control tries to connect.
 
@@ -17,7 +17,8 @@ Use this as a generic checklist for REAPER automation through direct `reapy` fir
 - Verify direct ReaPy before render-sensitive work:
 
 ```powershell
-$py = if (Test-Path "$env:USERPROFILE\.codex\local\reaper-python.txt") { Get-Content "$env:USERPROFILE\.codex\local\reaper-python.txt" -Raw } else { "python" }
+$cfg = "$env:USERPROFILE\.config\worship-audio\reaper-python.txt"
+$py = if (Test-Path $cfg) { Get-Content $cfg -Raw } else { "python" }
 & $py.Trim() -c "import reapy, reapy.reascript_api as RPR; print('reapy ok', reapy.Project().name); print('EnumProjects', hasattr(RPR, 'EnumProjects'))"
 ```
 

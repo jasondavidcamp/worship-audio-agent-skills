@@ -6,7 +6,7 @@ Use [REAPER](reaper-to-superrack-iteration.md) for stereo, buses, automation, ex
 
 ## Requirements
 
-- Windows x64 and the [Mix Lab setup](mix-lab.md) with the pinned Sounding.Board Python environment. The renderer uses NumPy, SoundFile and the Python standard library.
+- Windows x64 and the [Mix Lab setup](mix-lab.md#set-up-another-windows-checkout) and its Python environment. The renderer uses NumPy, SoundFile and the Python standard library.
 - Waves installed and licensed locally, with `WaveShell1-VST3 16.7_x64.vst3` under the system Common Files VST3 folder. Normal Waves services must be available to the worker. There is no substitute DSP if the shell or a component cannot load.
 - A supported mono component from the table below. The exact names come from the VST3 factory. These controls illustrate the JSON format. Choose values for the source and gain structure.
 
@@ -24,7 +24,7 @@ Use [REAPER](reaper-to-superrack-iteration.md) for stereo, buses, automation, ex
 Run from the checkout root. Put an approved dry WAV at `.mixlab/take.wav` or supply its actual path. The [example recipe](../mixlab/mono-example.json) needs at least six seconds of audio. It changes only the RVox Compression control. Use a fresh output directory for each run.
 
 ```powershell
-$py = '.\external\Sounding.Board\.venv\Scripts\python.exe'
+$py = '.\.venv\Scripts\python.exe'
 & $py -m mixlab render .mixlab/render-01 --source .mixlab/take.wav --recipe mixlab/mono-example.json
 if ($LASTEXITCODE -ne 0) { throw 'Check the renderer error before preparing a trial.' }
 & $py -m mixlab prepare .mixlab/listen-01 --start 1 --baseline .mixlab/render-01/baseline.wav --candidate .mixlab/render-01/more-control.wav --brief-file workflows/lead-vocal-brief.txt --focus 'Natural dynamics' --question 'Which take keeps the quiet words clear without bringing up the breaths?'

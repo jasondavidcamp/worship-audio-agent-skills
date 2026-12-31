@@ -1,0 +1,37 @@
+{
+  "name": "worship-audio",
+  "owner": { "name": "jasondavidcamp" },
+  "metadata": {
+    "description": "Worship sound engineering skills for Claude Code and Codex"
+  },
+  "plugins": [
+    {
+      "name": "worship-audio",
+      "source": "./",
+      "strict": false,
+      "description": "The core: diagnose a worship mix, suggest what to change and why, measure recordings and compare versions by ear. Needs no specific hardware.",
+      "license": "MIT",
+      "skills": [
+        "./skills/worship-sound-coach",
+        "./skills/live-worship-mix-engineering",
+        "./skills/band-sound-aimpoint",
+        "./skills/mix-render-diagnostics",
+        "./skills/mix-critical-listening"
+      ]
+    },
+    {
+      "name": "worship-audio-gear",
+      "source": "./",
+      "strict": false,
+      "description": "Optional skills for specific products: Behringer WING, Waves plug-ins, SuperRack session files, REAPER and Roland TM-6 PRO.",
+      "license": "MIT",
+      "skills": [
+        "./skills/behringer-wing-snap",
+        "./skills/waves-live-plugin-chains",
+        "./skills/superrack-session-files",
+        "./skills/reaper-session-automation",
+        "./skills/roland-tm6-pro-hybrid-drums"
+      ]
+    }
+  ]
+}

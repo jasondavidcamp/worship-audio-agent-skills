@@ -3,7 +3,9 @@
 
 The preferred interpreter can be stored privately in:
 
-    ~/.codex/local/reaper-python.txt
+    ~/.config/worship-audio/reaper-python.txt
+
+The older ~/.codex/local/reaper-python.txt is still read when that file is missing.
 
 This helper avoids assuming that the shell's default `python` is the same
 environment used for REAPER/ReaPy automation.
@@ -21,7 +23,9 @@ from pathlib import Path
 
 def private_config_path() -> Path:
     home = Path(os.environ.get("USERPROFILE") or Path.home())
-    return home / ".codex" / "local" / "reaper-python.txt"
+    current = home / ".config" / "worship-audio" / "reaper-python.txt"
+    legacy = home / ".codex" / "local" / "reaper-python.txt"
+    return legacy if legacy.exists() and not current.exists() else current
 
 
 def resolve_python() -> tuple[str, str]:

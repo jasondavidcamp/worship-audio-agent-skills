@@ -1,6 +1,7 @@
 import argparse
 import json
 import sqlite3
+from pathlib import Path
 
 
 ORPHAN_CHECKS = {
@@ -18,8 +19,9 @@ def rows(cur, sql, params=()):
     return [dict(row) for row in cur.execute(sql, params)]
 
 
-def inspect(path):
-    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+def inspect(path, rack=""):
+    # as_uri() encodes "#" and "?", which SQLite would otherwise read as the end of the path.
+    conn = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
     report = {
@@ -94,6 +96,22 @@ def inspect(path):
         order by p.chainer_id, p.slot
         """,
     )
+    if rack:
+        report["buses"] = rows(
+            cur,
+            """
+            select sc.chainer_id, sc.snapshot_id, sc.name, sc.preset_name, ct.name as cluster_type, o.obj_index
+            from snapshot_chainer sc
+            join object o on o.id=sc.chainer_id
+            left join cluster_type ct on ct.id=o.obj_type
+            where sc.snapshot_id=-1 and instr(lower(sc.name), lower(?)) > 0
+            order by sc.chainer_id
+            """,
+            (rack,),
+        )
+        found = {bus["chainer_id"] for bus in report["buses"]}
+        for key in ("plugins_by_chainer", "plugin_state_summary", "sidechains"):
+            report[key] = [row for row in report[key] if row["chainer_id"] in found]
     conn.close()
     return report
 
@@ -101,8 +119,9 @@ def inspect(path):
 def main():
     parser = argparse.ArgumentParser(description="Inspect a Waves SuperRack Performer .sprk SQLite session.")
     parser.add_argument("path")
+    parser.add_argument("--rack", default="", help="Only racks whose name contains this text")
     args = parser.parse_args()
-    print(json.dumps(inspect(args.path), indent=2))
+    print(json.dumps(inspect(args.path, args.rack), indent=2))
 
 
 if __name__ == "__main__":

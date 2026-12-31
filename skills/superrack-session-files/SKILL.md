@@ -5,6 +5,8 @@ description: Inspect, validate, and safely modify Waves SuperRack session files 
 
 # SuperRack Session Files
 
+In commands, `<skill-dir>` is the folder that holds this file. Replace it with the full path.
+
 ## Safety Workflow
 
 Treat `.sprk` files as fragile live session databases.
@@ -53,13 +55,15 @@ Use [xps-rack-presets.md](references/xps-rack-presets.md) for SuperRack rack-cha
 Use `scripts/inspect_sprk.py` for a compact report:
 
 ```powershell
-& "<python>" scripts/inspect_sprk.py "<path-to-session.sprk>"
+& "<python>" "<skill-dir>/scripts/inspect_sprk.py" "<path-to-session.sprk>"
 ```
+
+Add `--rack "Vocal"` to limit the report to racks whose name contains that text.
 
 Use `scripts/patch_f6_pocketing.py` only when the session already contains a SuperRack-created sidechained F6-RTA instance to patch. Run `inspect_sprk.py` first to locate the plug ID; never reuse an example plug ID from another session:
 
 ```powershell
-& "<python>" scripts/patch_f6_pocketing.py "<path-to-session.sprk>" --plug-id <f6-plug-id>
+& "<python>" "<skill-dir>/scripts/patch_f6_pocketing.py" "<path-to-session.sprk>" --plug-id <f6-plug-id>
 ```
 
 The patch script makes a timestamped backup, edits only `plugin_preset` rows for the selected plug, and validates SQLite integrity.
@@ -67,19 +71,12 @@ The patch script makes a timestamped backup, edits only `plugin_preset` rows for
 Use `scripts/inspect_xps.py` to inspect SuperRack-specific rack-chain details in an `.xps` export after `waves-live-plugin-chains` has identified the portable XPS shape:
 
 ```powershell
-& "<python>" scripts/inspect_xps.py "<path-to-rack-preset.xps>"
+& "<python>" "<skill-dir>/scripts/inspect_xps.py" "<path-to-rack-preset.xps>"
 ```
 
-## Mix Lab session inspection
+## Saved files, not live control
 
-From the project root, use the [Mix Lab setup](../../workflows/mix-lab.md#set-up-another-windows-checkout) and its pinned Python to inspect a saved session copy.
-
-```powershell
-& $py -m mixlab doctor
-& $py -m mixlab inspect 'D:\Sessions\review-copy.sprk' --rack 'Vocal'
-```
-
-The project adapter loads the [pinned SuperRack bridge](../../external/waves-superrack-mcp/docs/superrack-mcp.md). Keep server code and controller guidance in that repository. Saved-file inspection is read-only. It does not authorize live control, preference changes or session reloads.
+This skill reads and edits files. A saved session can differ from what is running. When a connected tool can read or control a running SuperRack, use it for the live state and follow its own rules and limits. Never edit a session file or SuperRack's current-state database to change a running rack.
 
 ## Analysis Checklist
 
