@@ -8,7 +8,7 @@ Use this as a generic checklist for REAPER automation through direct `reapy` fir
 - Store the working interpreter path in a private local config such as `~/.config/worship-audio/reaper-python.txt`. Do not commit workstation-specific Python paths to the public skill repo.
 - Install or clone the REAPER MCP/reapy integration in a local tools directory.
 - Create a Python virtual environment for the MCP server and install its dependencies.
-- Register it with `claude mcp add`.
+- Register it with your agent, for example `claude mcp add` or `codex mcp add`.
 - Run `reapy.config.configure_reaper(...)` so REAPER has the web interface and `activate_reapy_server.py` ReaScript action.
 - Restart REAPER after configuration before external control tries to connect.
 

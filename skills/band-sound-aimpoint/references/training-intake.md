@@ -42,10 +42,10 @@ Less useful by itself:
 
 ## Best Training Loop
 
-1. Claude makes two or three targeted candidates.
+1. The agent makes two or three targeted candidates.
 2. User gives a short taste call on one dimension.
-3. Claude logs the exact preference and inferred rule.
-4. Claude applies the rule to the next candidate.
+3. The agent logs the exact preference and inferred rule.
+4. The agent applies the rule to the next candidate.
 5. Repeat across different sections and songs.
 
 The fastest calibration comes from repeated small choices, not long general feedback.

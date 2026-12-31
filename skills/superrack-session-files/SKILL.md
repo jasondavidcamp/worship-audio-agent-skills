@@ -5,6 +5,8 @@ description: Inspect, validate, and safely modify Waves SuperRack session files 
 
 # SuperRack Session Files
 
+In commands, `<skill-dir>` is the folder that holds this file. Replace it with the full path.
+
 ## Safety Workflow
 
 Treat `.sprk` files as fragile live session databases.
@@ -53,7 +55,7 @@ Use [xps-rack-presets.md](references/xps-rack-presets.md) for SuperRack rack-cha
 Use `scripts/inspect_sprk.py` for a compact report:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/inspect_sprk.py" "<path-to-session.sprk>"
+& "<python>" "<skill-dir>/scripts/inspect_sprk.py" "<path-to-session.sprk>"
 ```
 
 Add `--rack "Vocal"` to limit the report to racks whose name contains that text.
@@ -61,7 +63,7 @@ Add `--rack "Vocal"` to limit the report to racks whose name contains that text.
 Use `scripts/patch_f6_pocketing.py` only when the session already contains a SuperRack-created sidechained F6-RTA instance to patch. Run `inspect_sprk.py` first to locate the plug ID; never reuse an example plug ID from another session:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/patch_f6_pocketing.py" "<path-to-session.sprk>" --plug-id <f6-plug-id>
+& "<python>" "<skill-dir>/scripts/patch_f6_pocketing.py" "<path-to-session.sprk>" --plug-id <f6-plug-id>
 ```
 
 The patch script makes a timestamped backup, edits only `plugin_preset` rows for the selected plug, and validates SQLite integrity.
@@ -69,7 +71,7 @@ The patch script makes a timestamped backup, edits only `plugin_preset` rows for
 Use `scripts/inspect_xps.py` to inspect SuperRack-specific rack-chain details in an `.xps` export after `waves-live-plugin-chains` has identified the portable XPS shape:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/inspect_xps.py" "<path-to-rack-preset.xps>"
+& "<python>" "<skill-dir>/scripts/inspect_xps.py" "<path-to-rack-preset.xps>"
 ```
 
 ## Saved files, not live control

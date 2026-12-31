@@ -9,7 +9,7 @@ __pycache__/
 /.claude/settings.local.json
 /CLAUDE.local.md
 
-# Left over from the earlier Codex setup
+# Local agent settings
 /.codex/
 /.agents/
 

@@ -5,16 +5,18 @@ description: Safely inspect and change open REAPER projects through direct ReaPy
 
 # REAPER session automation
 
+In commands, `<skill-dir>` is the folder that holds this file. Replace it with the full path.
+
 This skill operates REAPER. It does not judge how a mix sounds. Once a trustworthy WAV or stem exists, hand it to `mix-render-diagnostics` for measurement and to the engineer for listening.
 
-To compare settings on one isolated WAV without a REAPER project, use the [headless Waves workflow](../../../workflows/headless-waves.md) instead.
+To compare settings on one isolated WAV without a REAPER project, use the [headless Waves workflow](../../workflows/headless-waves.md) instead.
 
 ## Before anything else
 
 1. **Find the right Python.** The resolver checks `REAPER_PYTHON`, then `~/.config/worship-audio/reaper-python.txt`, then the current Python:
 
    ```powershell
-   & "python" "${CLAUDE_SKILL_DIR}/scripts/resolve_reaper_python.py" --verify --pretty
+   & "python" "<skill-dir>/scripts/resolve_reaper_python.py" --verify --pretty
    ```
 
    If it cannot reach the open project, stop and read [REAPER setup](references/reaper-mcp-setup.md). Do not fall back to a REAPER MCP helper for renders or FX changes. A known failure there is `module 'reapy.reascript_api' has no attribute 'EnumProjects'`: use direct ReaPy at once and do not retry the helper.
@@ -40,7 +42,7 @@ To compare settings on one isolated WAV without a REAPER project, use the [headl
 5. Keep chains serial unless the final host supports the same routing.
 6. When a chain is chosen, remove rejected plug-ins from the track. Keep a disabled one only for a stated reason.
 
-For vocals follow [vocal decision authority](../../../workflows/mix-lab.md#vocal-decision-authority). For other Waves work ask `waves-live-plugin-chains` for candidates, and try an existing saved chain before inventing a new one.
+For vocals follow [vocal decision authority](../../workflows/mix-lab.md#vocal-decision-authority). For other Waves work ask `waves-live-plugin-chains` for candidates, and try an existing saved chain before inventing a new one.
 
 **What counts as a pass:** a stated audible goal, a deliberate change, a verified render and a short note. Loading plug-ins or cycling defaults is discovery, and is reported as that.
 
@@ -56,7 +58,7 @@ For vocals follow [vocal decision authority](../../../workflows/mix-lab.md#vocal
 8. If two candidates are byte-identical after a deliberate change, stop and check the source, `I_FXEN`, bypass and routing.
 
 ```powershell
-& "<reaper-python>" "${CLAUDE_SKILL_DIR}/scripts/render_time_range.py" "C:\path\candidate.wav" --start 150 --end 180
+& "<reaper-python>" "<skill-dir>/scripts/render_time_range.py" "C:\path\candidate.wav" --start 150 --end 180
 ```
 
 ## Waves presets (.xps)
@@ -64,8 +66,8 @@ For vocals follow [vocal decision authority](../../../workflows/mix-lab.md#vocal
 Export from a saved project, or from the open session when it has unsaved changes. Files are numbered in chain order, such as `01 PSE Mono.xps`. Leave only those files in a handoff folder. Add `--manifest` only when a log is wanted.
 
 ```powershell
-& "<reaper-python>" "${CLAUDE_SKILL_DIR}/scripts/export_waves_xps_from_rpp.py" "C:\path\project.rpp" "C:\path\preset-exports\YYYY-MM-DD.N" --skip-track "Drum Bus"
-& "<reaper-python>" "${CLAUDE_SKILL_DIR}/scripts/export_live_waves_xps.py" --track "Bass" "C:\path\preset-exports\Bass"
+& "<reaper-python>" "<skill-dir>/scripts/export_waves_xps_from_rpp.py" "C:\path\project.rpp" "C:\path\preset-exports\YYYY-MM-DD.N" --skip-track "Drum Bus"
+& "<reaper-python>" "<skill-dir>/scripts/export_live_waves_xps.py" --track "Bass" "C:\path\preset-exports\Bass"
 ```
 
 To import, confirm that the file is a single plug-in preset and not a SuperRack rack chain. Then use the first of these that works:
@@ -75,8 +77,8 @@ To import, confirm that the file is a single plug-in preset and not a SuperRack 
 3. The helper, dry run first. It has mappings for F6, RComp and SSL EV2:
 
    ```powershell
-   & "<reaper-python>" "${CLAUDE_SKILL_DIR}/scripts/apply_waves_xps_to_reaper.py" "C:\path\F6 Mono.xps" --track "Bass" --fx-index 0 --dry-run
-   & "<reaper-python>" "${CLAUDE_SKILL_DIR}/scripts/apply_waves_xps_to_reaper.py" "C:\path\F6 Mono.xps" --track "Bass" --fx-index 0 --method auto
+   & "<reaper-python>" "<skill-dir>/scripts/apply_waves_xps_to_reaper.py" "C:\path\F6 Mono.xps" --track "Bass" --fx-index 0 --dry-run
+   & "<reaper-python>" "<skill-dir>/scripts/apply_waves_xps_to_reaper.py" "C:\path\F6 Mono.xps" --track "Bass" --fx-index 0 --method auto
    ```
 
 An import counts only when the displayed values changed. If the API accepts it and they did not, report it as failed and do not repeat the same path. A non-zero exit from the helper is a safety stop.

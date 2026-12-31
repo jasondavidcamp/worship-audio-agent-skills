@@ -10,7 +10,7 @@ It would be a separate project that uses these skills. This repository stays the
 
 - Is a dashboard the right form at all?
 - How does it get the sound? A room mic hears what the congregation hears but cannot tell which channel is at fault. Console or plug-in host tools could fill that gap.
-- Claude cannot hear audio, so something has to measure it first. `mix-render-diagnostics` measures saved files, not a live signal.
+- Not every agent can hear audio, so something has to measure it first. `mix-render-diagnostics` measures saved files, not a live signal.
 - Who is it for? The engineer at the desk first, perhaps a volunteer later.
 
 ## Mix Render Diagnostics

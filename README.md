@@ -1,6 +1,6 @@
 # Worship Audio Agent Skills
 
-Skills that let [Claude](https://claude.com/claude-code) work like an experienced worship sound engineer looking over your shoulder. It finds what is wrong or could be better, suggests what to change, and explains why, so a volunteer can learn along the way.
+Skills that let an AI agent work like an experienced worship sound engineer looking over your shoulder. It finds what is wrong or could be better, suggests what to change, and explains why, so a volunteer can learn along the way. They work in both Claude Code and Codex.
 
 > "The vocals sound harsh in the chorus. What should I change?"
 >
@@ -8,25 +8,28 @@ Skills that let [Claude](https://claude.com/claude-code) work like an experience
 >
 > "Here is last Sunday's recording. What are the three things most worth fixing?"
 
-This is the judgment only. It works with any console, and with none connected. If Claude also has tools that can read or control your console or plug-in host, the skills tell it how to use what those tools report, and to change something only when you ask.
+This is the judgment only. It works with any console, and with none connected. If the agent also has tools that can read or control your console or plug-in host, the skills tell it how to use what those tools report, and to change something only when you ask.
 
-**Claude cannot hear audio.** It works from what you describe, from settings and meters, and from measurements of recordings. When a choice needs ears, it sets up a fair blind comparison and you listen.
+**You are the ears.** The agent works from what you describe, from settings and meters, and from measurements of recordings. When a choice needs ears, it sets up a fair blind comparison and you listen. An agent that can take in audio may listen too, if you allow it. You still decide.
 
 ## Install
 
-In Claude Code:
+**Claude Code**
 
 ```text
 /plugin install worship-audio --marketplace jasondavidcamp/worship-audio-agent-skills
 ```
 
-Add the skills for specific products only if you use them:
+**Codex**
 
 ```text
-/plugin install worship-audio-gear --marketplace jasondavidcamp/worship-audio-agent-skills
+codex plugin marketplace add jasondavidcamp/worship-audio-agent-skills
+codex plugin add worship-audio@worship-audio
 ```
 
-Or clone this repository and open the folder in Claude Code, where all the skills load by themselves. The Mix Lab tools need this.
+Add the skills for specific products only if you use them. Repeat the install command with `worship-audio-gear` in Claude Code, or `worship-audio-gear@worship-audio` in Codex.
+
+The Mix Lab tools need a clone of this repository. Open that folder in either agent. [AGENTS.md](AGENTS.md) tells it where the skills are, so installing them is optional there.
 
 ## The core skills
 
@@ -36,7 +39,7 @@ Or clone this repository and open the folder in Claude Code, where all the skill
 | `live-worship-mix-engineering` | Detailed knowledge: vocals, low end, arrangement, stage volume, room, livestream, volunteers |
 | `band-sound-aimpoint` | Puts the sound you want into words, uses reference recordings and keeps notes on your taste |
 | `mix-render-diagnostics` | Measures recordings: clipping, tone, dynamics, mono, artifacts, streaming quality |
-| `mix-critical-listening` | Runs blind A/B comparisons with you as the listener |
+| `mix-critical-listening` | Runs blind A/B comparisons, normally with you as the listener |
 
 ## Optional gear skills
 
@@ -50,7 +53,7 @@ Or clone this repository and open the folder in Claude Code, where all the skill
 
 ## Mix Lab
 
-[Mix Lab](workflows/mix-lab.md) compares versions of the same recording. It matches loudness, hides which is which, records what you hear and only then shows the measurements. Your audio stays on your computer.
+[Mix Lab](workflows/mix-lab.md) compares versions of the same recording. It matches loudness, hides which is which, records what you hear and only then shows the measurements. Your audio stays on your computer unless you let an agent that can hear listen to the clips.
 
 - [Headless Waves rendering](workflows/headless-waves.md): try Waves settings on a vocal without opening a DAW. Windows only, with your own licensed plug-ins
 - [REAPER to SuperRack](workflows/reaper-to-superrack-iteration.md): design a chain in REAPER and move it to SuperRack

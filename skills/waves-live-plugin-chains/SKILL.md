@@ -5,6 +5,8 @@ description: Choose live-safe, SuperRack-compatible Waves plugin chains for wors
 
 # Waves Live Plugin Chains
 
+In commands, `<skill-dir>` is the folder that holds this file. Replace it with the full path.
+
 ## Purpose
 
 Use this skill as the Waves-specific plugin decision and portable preset-transfer layer. It translates an audio diagnosis into live-safe, SuperRack-compatible Waves plugin choices, chain order, validation checks, and `.xps` transfer intent that can be applied by REAPER or SuperRack host skills.
@@ -13,7 +15,7 @@ Keep `live-worship-mix-engineering` Waves-neutral. Use this skill only after the
 
 ## Choose the rendering host
 
-For isolated 48 kHz mono WAVs, check the [headless Waves workflow](../../../workflows/headless-waves.md) and use `mixlab render` when the local WaveShell and all requested components are supported. Keep the source, recipe and report private. Confirm the displayed controls and compensated length, then use `mixlab prepare` and blind listening. Treat missing plugins or failed renders as blocked tests. Do not label a simulation as Waves output.
+For isolated 48 kHz mono WAVs, check the [headless Waves workflow](../../workflows/headless-waves.md) and use `mixlab render` when the local WaveShell and all requested components are supported. Keep the source, recipe and report private. Confirm the displayed controls and compensated length, then use `mixlab prepare` and blind listening. Treat missing plugins or failed renders as blocked tests. Do not label a simulation as Waves output.
 
 Use REAPER for native preset import, stereo sources, automation, routing, external sidechains and full-band verification. Recheck the selected chain in its destination host before transfer. A successful offline render alone does not establish live compatibility or authorization.
 
@@ -29,7 +31,7 @@ Use REAPER for native preset import, stereo sources, automation, routing, extern
 8. Treat installed plugins as candidates, not automatic recommendations.
 9. Do not count a plugin as tested just because it loaded with default settings. A useful candidate needs a source-specific role, deliberate starting settings or preset choice, and evidence from the same comparison section.
 10. Start with a written goal. State the audible change and what must be preserved. After rendering, record a qualitative outcome per focus, or listening pending if unheard. Only reference-driven matching calls for a similarity scorecard.
-11. For vocals, follow [vocal decision authority](../../../workflows/mix-lab.md#vocal-decision-authority). Implement only the processing role selected by the WSG guide. Skip the palette and topology requirements below unless the engineer explicitly requests broader exploration. Preserve saved chains for comparison.
+11. For vocals, follow [vocal decision authority](../../workflows/mix-lab.md#vocal-decision-authority). Implement only the processing role selected by the WSG guide. Skip the palette and topology requirements below unless the engineer explicitly requests broader exploration. Preserve saved chains for comparison.
     For other sources, build a source-specific candidate palette before multi-pass iteration. Include a faithful prior chain early when available and at least one alternate topology unless the user requests refinement only.
 12. Loudness-match insert/bypass and candidate renders before ranking.
 13. Reject clipping, crackle, hash, pumping, obvious tuning artifacts, over-expanded phrases, or lost lyric intelligibility before asking for taste.
@@ -39,7 +41,7 @@ Use REAPER for native preset import, stereo sources, automation, routing, extern
 
 For new vocal chains use the [ordered vocal build](../live-worship-mix-engineering/references/vocal-engineering.md#ordered-vocal-build). Evaluate each stage using the accepted output of preceding stages. Keep saved chains separate as benchmarks. Translate the symptom into a processing role. Frequency neighborhoods and gain-reduction examples alone do not establish plugin settings.
 
-For Mix Lab follow [rule-based iteration](../../../workflows/mix-lab.md#rule-based-iteration). Keep the saved chain as an anchor and name the audible reason to change each stage. Verify actual parameter readback and measure the relevant behavior where possible. Keep the smallest change supported by listening and a contrasting check. If the result is unclear, revisit the cause before adding processing.
+For Mix Lab follow [rule-based iteration](../../workflows/mix-lab.md#rule-based-iteration). Keep the saved chain as an anchor and name the audible reason to change each stage. Verify actual parameter readback and measure the relevant behavior where possible. Keep the smallest change supported by listening and a contrasting check. If the result is unclear, revisit the cause before adding processing.
 
 1. Start from the diagnosis:
    - Vocal buried, sharp, inconsistent, processed, or distant.
@@ -105,7 +107,7 @@ For Mix Lab follow [rule-based iteration](../../../workflows/mix-lab.md#rule-bas
 Generate a local installed-plugin catalog:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/inventory_waves_plugins.py" --md-output .mixlab/local-waves-plugin-catalog.md --json-output .mixlab/local-waves-plugin-inventory.json
+& "<python>" "<skill-dir>/scripts/inventory_waves_plugins.py" --md-output .mixlab/local-waves-plugin-catalog.md --json-output .mixlab/local-waves-plugin-inventory.json
 ```
 
 Keep generated inventories private unless intentionally sanitized. They reflect the current machine's Waves install and license state.
@@ -113,13 +115,13 @@ Keep generated inventories private unless intentionally sanitized. They reflect 
 Inspect a Waves `.xps` file and identify whether it is a single-plugin preset or a SuperRack rack-chain preset:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/inspect_waves_xps.py" "C:\path\preset-or-rack.xps"
+& "<python>" "<skill-dir>/scripts/inspect_waves_xps.py" "C:\path\preset-or-rack.xps"
 ```
 
 Extract embedded plugin presets from a SuperRack rack-chain `.xps` for REAPER auditioning or per-plugin comparison:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/extract_plugin_xps_from_rack_xps.py" "C:\path\rack-chain.xps" "C:\path\extracted-plugin-presets"
+& "<python>" "<skill-dir>/scripts/extract_plugin_xps_from_rack_xps.py" "C:\path\rack-chain.xps" "C:\path\extracted-plugin-presets"
 ```
 
 Extraction leaves only ordered `.xps` files by default. Pass `--manifest` only when you need a JSON extraction log.

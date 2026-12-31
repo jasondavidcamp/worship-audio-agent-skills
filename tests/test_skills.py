@@ -31,8 +31,9 @@ def test_skill_file(name):
     head = re.match(r"---\nname: (.+)\ndescription: (.+)\n---\n", text)
     assert head and head[1] == name
     assert len(head[2]) <= 1024 and ": " not in head[2]  # an unquoted ": " breaks YAML
-    for script in re.findall(r"\$\{CLAUDE_SKILL_DIR\}/(scripts/\w+\.py)", text):
+    for script in re.findall(r"<skill-dir>/(scripts/\w+\.py)", text):
         assert (SKILLS / name / script).is_file(), script
+    assert "<skill-dir>" not in text or "`<skill-dir>` is the folder" in text
     for page in re.findall(r"`(references/[\w-]+\.md)`", text):
         assert (SKILLS / name / page).is_file(), page
 
@@ -48,6 +49,11 @@ def test_links(page):
         if anchor:
             headings = re.findall(r"^#+ (.+)$", target.read_text("utf-8"), re.M)
             assert anchor in map(slug, headings), link
+
+
+def test_skills_and_workflows_name_no_single_assistant():
+    for page in [*SKILLS.rglob("SKILL.md"), *(ROOT / "workflows").glob("*.md")]:
+        assert not re.search(r"\bClaude\b|CLAUDE_|\.claude\b|\bAstra\b", page.read_text("utf-8")), page
 
 
 def test_core_does_not_depend_on_gear():

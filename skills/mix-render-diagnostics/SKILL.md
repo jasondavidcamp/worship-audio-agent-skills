@@ -5,6 +5,8 @@ description: Analyze rendered audio, stems, references, and delivery exports to 
 
 # Mix Render Diagnostics
 
+In commands, `<skill-dir>` is the folder that holds this file. Replace it with the full path.
+
 ## Purpose
 
 Use this skill to turn rendered audio evidence into repeatable diagnostic decisions: what changed, what failed, what still needs listening, and what next reversible test should be run.
@@ -15,11 +17,11 @@ This skill does not own emotional target language or live-chain design. Translat
 
 ## Operating Rules
 
-For vocals follow [vocal decision authority](../../../workflows/mix-lab.md#vocal-decision-authority). Report integrity, measurements and uncertainty against the chosen WSG check. Refer musical decisions back to the engineering guide and the engineer.
+For vocals follow [vocal decision authority](../../workflows/mix-lab.md#vocal-decision-authority). Report integrity, measurements and uncertainty against the chosen WSG check. Refer musical decisions back to the engineering guide and the engineer.
 
 For vocal measurements, use the [vocal engineering guide](../live-worship-mix-engineering/references/vocal-engineering.md#what-the-numbers-mean) to choose windows for consonants, vowels, quiet words and spill. Keep contextual examples out of automated pass criteria.
 
-For Mix Lab use the [private pass record](../../../workflows/mix-lab.md#private-pass-record). Compare before and after at the same signal point and timestamps on unnormalized audio. Record meter type, units and window. Keep listening compensation separate.
+For Mix Lab use the [private pass record](../../workflows/mix-lab.md#private-pass-record). Compare before and after at the same signal point and timestamps on unnormalized audio. Record meter type, units and window. Keep listening compensation separate.
 
 For compression, prefer direct gain-reduction metering for the relevant stage on both strong and quiet phrases. A threshold, output peak or whole-chain loudness difference cannot establish gain reduction. If the meter is unavailable, mark it unknown. An isolated, aligned stage comparison with known makeup gain can estimate level change. Label the estimate and check the next syllable by ear.
 
@@ -115,49 +117,49 @@ candidates:
 Run a quick WAV metric pass:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/analyze_wav.py" "<render.wav>" --pretty
+& "<python>" "<skill-dir>/scripts/analyze_wav.py" "<render.wav>" --pretty
 ```
 
 Score a bass candidate against a bass reference stem:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/reference_score.py" --source bass --candidate "C:\path\candidate-bass.wav" --reference "C:\path\reference-bass.wav" --pretty
+& "<python>" "<skill-dir>/scripts/reference_score.py" --source bass --candidate "C:\path\candidate-bass.wav" --reference "C:\path\reference-bass.wav" --pretty
 ```
 
 Score a kick candidate against a kick reference or extracted kick-hit WAV:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/reference_score.py" --source kick --candidate "C:\path\candidate-kick.wav" --reference "C:\path\kick-hit-reference.wav" --pretty
+& "<python>" "<skill-dir>/scripts/reference_score.py" --source kick --candidate "C:\path\candidate-kick.wav" --reference "C:\path\kick-hit-reference.wav" --pretty
 ```
 
 Compatibility wrapper:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/bass_reference_score.py" --candidate "C:\path\candidate-bass.wav" --reference "C:\path\reference-bass.wav" --pretty
+& "<python>" "<skill-dir>/scripts/bass_reference_score.py" --candidate "C:\path\candidate-bass.wav" --reference "C:\path\reference-bass.wav" --pretty
 ```
 
 Run a static/artifact gate against a known-good snippet:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/artifact_gate.py" "<candidate-snippet.wav>" --baseline "<known-good-snippet.wav>" --pretty
+& "<python>" "<skill-dir>/scripts/artifact_gate.py" "<candidate-snippet.wav>" --baseline "<known-good-snippet.wav>" --pretty
 ```
 
 Generate a section-aware diagnostic report:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/render_diagnostic_report.py" --candidate "C:\path\candidate.wav" --baseline "C:\path\baseline.wav" --reference "C:\path\reference.wav" --section "verse:45:75" --section "chorus:90:120" --md-output "C:\path\report.md" --json-output "C:\path\report.json"
+& "<python>" "<skill-dir>/scripts/render_diagnostic_report.py" --candidate "C:\path\candidate.wav" --baseline "C:\path\baseline.wav" --reference "C:\path\reference.wav" --section "verse:45:75" --section "chorus:90:120" --md-output "C:\path\report.md" --json-output "C:\path\report.json"
 ```
 
 Generate the same report from a section manifest:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/render_diagnostic_report.py" --candidate "C:\path\candidate.wav" --baseline "C:\path\baseline.wav" --section-manifest "C:\path\sections.yaml" --md-output "C:\path\report.md"
+& "<python>" "<skill-dir>/scripts/render_diagnostic_report.py" --candidate "C:\path\candidate.wav" --baseline "C:\path\baseline.wav" --section-manifest "C:\path\sections.yaml" --md-output "C:\path\report.md"
 ```
 
 Run a codec roundtrip and optional delivery-risk report:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/codec_roundtrip.py" "C:\path\candidate.wav" --codec aac --bitrate 192k --section-manifest "C:\path\sections.yaml" --report-md "C:\path\codec-report.md" --pretty
+& "<python>" "<skill-dir>/scripts/codec_roundtrip.py" "C:\path\candidate.wav" --codec aac --bitrate 192k --section-manifest "C:\path\sections.yaml" --report-md "C:\path\codec-report.md" --pretty
 ```
 
 ## Related Skills

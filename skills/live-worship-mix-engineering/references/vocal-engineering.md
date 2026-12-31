@@ -4,7 +4,7 @@ Start with the person trying to sing along. Can they find the melody, understand
 
 ## How to use this guide
 
-This guide is the sole default engineering approach for Mix Lab vocals. The engineer sets the musical goal and decides what to retain. Follow [vocal decision authority](../../../../workflows/mix-lab.md#vocal-decision-authority) when other skills suggest different processing.
+This guide is the sole default engineering approach for Mix Lab vocals. The engineer sets the musical goal and decides what to retain. Follow [vocal decision authority](../../../workflows/mix-lab.md#vocal-decision-authority) when other skills suggest different processing.
 
 These are our engineering notes from a selective review of Worship Sound Guy’s *Sunday Vocal Formula*. The course teaches listening priorities, signal flow and processing roles. The tables below are Mix Lab’s applications. The IDs identify our checks. Each section names the teaching that informed it. No member content or local files are required to use the guide.
 

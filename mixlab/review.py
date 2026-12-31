@@ -20,7 +20,7 @@ class Observation(BaseModel):
 class Review(BaseModel):
     model_config = ConfigDict(extra="forbid")
     run_id: str
-    listener: Literal["gpt-6.3-astra", "human"]
+    listener: Text  # "human", or the exact name of the model that heard the clips
     observations: dict[str, Observation]
     matching_pair: tuple[str, str] | None = None
     uncertain: bool = Field(default=False, strict=True)

@@ -5,6 +5,8 @@ description: Write language-first sound briefs for worship vocals, instruments, 
 
 # Band Sound Aimpoint
 
+In commands, `<skill-dir>` is the folder that holds this file. Replace it with the full path.
+
 ## Purpose
 
 Describe the desired sound in plain language first. Use blind listening to assess the result, measurement to investigate it and local taste history to guide the next test. Bring in a recording only when it serves a specific purpose.
@@ -13,7 +15,7 @@ This skill owns taste calls: asking for them, interpreting them, resolving confl
 
 ## Operating Rules
 
-For vocals follow [vocal decision authority](../../../workflows/mix-lab.md#vocal-decision-authority). Capture the engineer’s brief and confirmed preferences. Keep artist examples and style references scoped to the requested trait. Defer processing choices to the WSG vocal guide unless the engineer directs otherwise.
+For vocals follow [vocal decision authority](../../workflows/mix-lab.md#vocal-decision-authority). Capture the engineer’s brief and confirmed preferences. Keep artist examples and style references scoped to the requested trait. Defer processing choices to the WSG vocal guide unless the engineer directs otherwise.
 
 1. Treat references as aimpoints, not templates to clone exactly.
 2. Separate the musical goal from the measurement: name the feel first, then use metrics to check whether a candidate moved toward or away from it.
@@ -96,7 +98,7 @@ Do not let render metrics overrule a confirmed taste rule unless the render has 
 
 For vocals consider warmth, intelligibility, dynamic consistency, expression, sibilance and fatigue, singer identity and congregational fit separately. Select only the dimensions this passage can test. Use a separate question for each important tradeoff. Evaluate placement and singability with the band.
 
-Use `mix-critical-listening` so the engineer hears the audio before anyone opens the measurements. A timestamped finding can survive an uncertain preference. A missed or unidentified repeat leaves the comparison inconclusive. A correct repeat supports a tie or a provisional preference for human review. One hit can be chance. Check another phrase and the mix before recommending a change.
+Use `mix-critical-listening` so the listener hears the audio before anyone opens the measurements. A timestamped finding can survive an uncertain preference. A missed or unidentified repeat leaves the comparison inconclusive. A correct repeat supports a tie or a provisional preference for human review. One hit can be chance. Check another phrase and the mix before recommending a change.
 
 Record each pass in the private log. For example, “Quiet endings, verse at 0:08. Both takes keep the final word audible. Repeat uncertain. Low confidence. Keep the current setting and check the next entrance.” When audio is unavailable, record listening pending. Never infer a preference from measurements alone.
 
@@ -125,25 +127,25 @@ Use the user's direct taste calls for the church's acceptable vocal level, BGV b
 Run a reference analysis:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/analyze_reference_audio.py" "<audio-file>" --pretty
+& "<python>" "<skill-dir>/scripts/analyze_reference_audio.py" "<audio-file>" --pretty
 ```
 
 Run an optional Essentia pass:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/analyze_reference_audio.py" "<audio-file>" --essentia --pretty
+& "<python>" "<skill-dir>/scripts/analyze_reference_audio.py" "<audio-file>" --essentia --pretty
 ```
 
 Run a drum-focused pass:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/analyze_drum_reference.py" "<drum-stem-or-render.wav>" --pretty
+& "<python>" "<skill-dir>/scripts/analyze_drum_reference.py" "<drum-stem-or-render.wav>" --pretty
 ```
 
 Extract a private kick-hit aimpoint from a full drum-kit stem:
 
 ```powershell
-& "<python>" "${CLAUDE_SKILL_DIR}/scripts/extract_kick_aimpoint_from_drum_stem.py" "<drum-kit-reference.wav>" --json-output "<scratch>\\kick-aimpoint.json" --extract-wav "<scratch>\\kick-hit-reference.wav" --pretty
+& "<python>" "<skill-dir>/scripts/extract_kick_aimpoint_from_drum_stem.py" "<drum-kit-reference.wav>" --json-output "<scratch>\\kick-aimpoint.json" --extract-wav "<scratch>\\kick-hit-reference.wav" --pretty
 ```
 
 Keep the generated JSON/WAV in a private scratch folder. Do not commit copyrighted reference audio or extracted hit montages.
@@ -155,7 +157,7 @@ If Python cannot decode an M4A/AAC reference, convert it to WAV with any audio t
 Essentia note: native Windows Python often cannot install Essentia bindings. Use the normal librosa/LUFS analysis on Windows, or run the same script in WSL/Linux when Essentia descriptors are needed. A typical WSL call looks like:
 
 ```powershell
-wsl.exe -d Ubuntu -- /path/to/venv/bin/python "/mnt/c/path/to/.claude/skills/band-sound-aimpoint/scripts/analyze_reference_audio.py" "/mnt/c/path/to/audio.wav" --essentia --pretty
+wsl.exe -d Ubuntu -- /path/to/venv/bin/python "/mnt/c/path/to/skills/band-sound-aimpoint/scripts/analyze_reference_audio.py" "/mnt/c/path/to/audio.wav" --essentia --pretty
 ```
 
 ## Related Skills

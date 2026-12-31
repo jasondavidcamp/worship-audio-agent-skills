@@ -1,7 +1,7 @@
 [project]
 name = "worship-audio-agent-skills"
 version = "1.0.0"
-description = "Worship audio skills for Claude, with local tools for measuring and blind listening"
+description = "Worship audio skills for AI agents, with local tools for measuring and blind listening"
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2",
