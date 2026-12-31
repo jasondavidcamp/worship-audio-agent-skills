@@ -29,3 +29,8 @@ Skills that give an AI agent, such as Claude or Codex, the judgment of an experi
 - A new skill also goes in `.claude-plugin/marketplace.json`, under the core or the gear plugin, and in the README. Claude Code and Codex both read that file.
 - This file holds the instructions for every agent. `CLAUDE.md` only imports it.
 - Run `python -m pytest -q` afterwards. It also checks links, script paths and that the core doesn't depend on gear skills.
+
+## Commits
+
+- Commit straight to `main`. No pull request is needed.
+- End every commit an agent makes with `Co-authored-by: jasondavidcamp <29484218+jasondavidcamp@users.noreply.github.com>`, next to the agent's own attribution, so the maintainer is credited. Never use a personal email address.
