@@ -5,7 +5,7 @@ Skills that give an AI agent, such as Claude or Codex, the judgment of an experi
 ## Rules for this repository
 
 - **It stands on its own.** No submodules or code from other repositories. Python packages go in `pyproject.toml`.
-- **The core needs no specific hardware.** The core skills are `worship-sound-coach`, `live-worship-mix-engineering`, `band-sound-aimpoint`, `mix-render-diagnostics` and `mix-critical-listening`. They describe processing by role and never require a product. Product knowledge goes in the gear skills, which stay optional.
+- **The core needs no specific hardware.** The core skills are `worship-sound-coach`, `live-sound-troubleshooting`, `live-worship-mix-engineering`, `band-sound-aimpoint`, `mix-render-diagnostics` and `mix-critical-listening`. They describe processing by role and never require a product. Product knowledge goes in the gear skills, which stay optional.
 - **It works in any agent.** Write "the agent" or "you", never one assistant's name, unless the text is about installing in that assistant. Don't rely on a feature only one has, or say what to do without it.
 - **Never claim to have heard what you didn't.** Some agents can take audio in and some can't. A file path, a meter or a spectrum is not listening. The engineer is the default listener. The rules for an agent that can hear are in [Who listens](workflows/mix-lab.md#who-listens).
 - **Explain the why** in every suggestion, in words a volunteer can follow.
@@ -16,7 +16,7 @@ Skills that give an AI agent, such as Claude or Codex, the judgment of an experi
 
 - The skills are in `skills/`. If they aren't already in your skill list, read `skills/<name>/SKILL.md` for the one that fits. The [README](README.md) lists them.
 - When they are installed as well as checked out here, use the copies in this checkout.
-- For a live question or a general "check my mix", start with `worship-sound-coach`.
+- For a live question or a general "check my mix", start with `worship-sound-coach`. When something has failed, such as feedback or a dead mic, use `live-sound-troubleshooting`.
 - For Mix Lab trials read [workflows/mix-lab.md](workflows/mix-lab.md). For vocals its [vocal decision authority](workflows/mix-lab.md#vocal-decision-authority) settles conflicts between skills.
 - Run `mixlab` from the repository root with the project's own Python: `.venv\Scripts\python.exe` on Windows, `.venv/bin/python` elsewhere. REAPER work uses its own configured Python.
 - Commands in the documents are written for PowerShell.

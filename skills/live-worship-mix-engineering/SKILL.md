@@ -40,6 +40,7 @@ For Mix Lab use [rule-based iteration](../../workflows/mix-lab.md#rule-based-ite
 - Render diagnostics, artifact gates, codec/true-peak/crest/mid-side evidence: use `mix-render-diagnostics`.
 - Common vocal, band, drum, effects, gate, or master next moves: read `references/next-move-map.md`.
 - For vocal diagnosis, planning and post-reveal review, read [Vocal engineering](references/vocal-engineering.md). Use its course examples and checks to choose a test that fits the symptom and output path. Optional local notes in `.mixlab/guidance/vocals.md` can add detail. Keep diagnoses, settings and source notes out of blind listening.
+- Feedback happening now, ringing out, no sound, hum, crackle, polarity, wireless or in-ear faults: use `live-sound-troubleshooting`.
 - Scoring, ranking, or "what is weak?": read `references/rubric.md`, `references/section-analysis.md`, and `references/analysis-blind-spots.md`.
 - Source capture, mic technique, spill, feedback, inconsistent tone, or hollow speech: read `references/source-capture-and-intelligibility.md`.
 - Stream path, room mics, audience mics, FOH/matrix/broadcast workflow, or online translation: read `references/livestream-translation-playbook.md`.
@@ -58,6 +59,7 @@ Name processing by its role and starting amount, so the advice works on any cons
 
 ## Related Skills
 
+- `live-sound-troubleshooting`: find and fix a failure, during a service or before it.
 - `worship-sound-coach`: the first stop for a live question, and the format for suggesting a change.
 - `band-sound-aimpoint`: define the musical target, interpret taste calls, and maintain deployment-local preference rules.
 - `mix-render-diagnostics`: analyze recordings and compare measured results after trustworthy files exist.

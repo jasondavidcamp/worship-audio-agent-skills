@@ -28,7 +28,7 @@ If you lack the one fact that decides the diagnosis, ask one question. Otherwise
 
 ## 2. Find the cause in this order
 
-Stop at the first layer that explains the symptom. Processing cannot repair an earlier layer.
+Stop at the first layer that explains the symptom. Processing cannot repair an earlier layer. When something has failed rather than sounding wrong, such as feedback, a dead mic, hum or a wireless dropout, go straight to `live-sound-troubleshooting`.
 
 1. **Safety and signal.** Feedback, clipping at any stage, missing or wrong source, a mute, a bad patch.
 2. **Source and mic.** Distance, angle, spill, the instrument or singer itself.
@@ -113,6 +113,7 @@ When asked to keep an eye on things, first agree on which channels matter and wh
 
 | Need | Skill |
 |---|---|
+| Something failed: feedback, no sound, hum, dropouts, distortion | `live-sound-troubleshooting` |
 | Deeper mix diagnosis and next moves | `live-worship-mix-engineering` |
 | Defining the target sound, references, taste | `band-sound-aimpoint` |
 | Measuring a recording, stem or export | `mix-render-diagnostics` |

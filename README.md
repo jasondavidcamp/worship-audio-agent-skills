@@ -4,6 +4,8 @@ Skills that let an AI agent work like an experienced worship sound engineer look
 
 > "The vocals sound harsh in the chorus. What should I change?"
 >
+> "The pastor's mic keeps cutting out. What do I do?"
+>
 > "How do I get the bass and kick to lock together?"
 >
 > "Here is last Sunday's recording. What are the three things most worth fixing?"
@@ -36,6 +38,7 @@ The Mix Lab tools need a clone of this repository. Open that folder in either ag
 | Skill | What it does |
 |---|---|
 | `worship-sound-coach` | The place to start. Ranks problems by severity, suggests changes with the reason, and offers musical ideas |
+| `live-sound-troubleshooting` | Gets sound back fast: feedback, dead mics, no sound, hum, distortion, wireless and in-ears |
 | `live-worship-mix-engineering` | Detailed knowledge: vocals, low end, arrangement, stage volume, room, livestream, volunteers |
 | `band-sound-aimpoint` | Puts the sound you want into words, uses reference recordings and keeps notes on your taste |
 | `mix-render-diagnostics` | Measures recordings: clipping, tone, dynamics, mono, artifacts, streaming quality |

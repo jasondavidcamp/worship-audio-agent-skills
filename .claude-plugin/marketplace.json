@@ -9,10 +9,11 @@
       "name": "worship-audio",
       "source": "./",
       "strict": false,
-      "description": "The core: diagnose a worship mix, suggest what to change and why, measure recordings and compare versions by ear. Needs no specific hardware.",
+      "description": "The core: diagnose a worship mix, troubleshoot live failures, suggest what to change and why, measure recordings and compare versions by ear. Needs no specific hardware.",
       "license": "MIT",
       "skills": [
         "./skills/worship-sound-coach",
+        "./skills/live-sound-troubleshooting",
         "./skills/live-worship-mix-engineering",
         "./skills/band-sound-aimpoint",
         "./skills/mix-render-diagnostics",
