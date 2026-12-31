@@ -1,0 +1,25 @@
+[project]
+name = "worship-audio-agent-skills"
+version = "1.0.0"
+description = "Worship audio skills for Claude, with local tools for measuring and blind listening"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2",
+    "pydantic>=2",
+    "pyloudnorm>=0.1.1",
+    "pyyaml>=6",
+    "scipy>=1.14",
+    "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+reference = ["librosa>=0.10"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

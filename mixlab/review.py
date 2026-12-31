@@ -109,7 +109,9 @@ def review(run: Path):
         if source.get("bus_analysis"):
             entry = result["sources"][label]
             entry["bus_analysis"] = "private/" + source["bus_analysis"]
-            entry["bus_estimates"] = source["comparison"]["contribution_analysis"]
+            entry["bus_estimates"] = source["comparison"].get(
+                "bus_estimates", source["comparison"].get("contribution_analysis", [])
+            )
     with (run / "review.json").open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, allow_nan=False)
     return result

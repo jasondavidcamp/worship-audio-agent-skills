@@ -1,7 +1,6 @@
 import json
-import runpy
 import shutil
-import subprocess
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -9,9 +8,9 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from mixlab import BRIDGE
-from mixlab.__main__ import main, rpc
+from mixlab.__main__ import inspect, main
 from mixlab.demo import demo
+from mixlab.measure import match_buses
 from mixlab.prepare import prepare, save
 from mixlab.review import review
 from mixlab.session import session as inspect_reaper
@@ -51,9 +50,7 @@ def test_blind_pack(trial):
         assert source["matched_lufs"] == pytest.approx(key["target_lufs"], abs=0.1)
         assert source["matched_dbtp"] <= -1
         assert (trial / "private" / source["report"]).is_file()
-        assert source["comparison"]["reference_name"] == "Baseline"
-        assert "score" not in source["comparison"]
-        assert "Scorecard" not in (trial / "private" / source["report"]).read_text(encoding="utf8")
+        assert source["comparison"]["target"] == "Baseline"
 
 
 def test_reference_and_aligned_stereo(tmp_path, trial):
@@ -69,8 +66,7 @@ def test_reference_and_aligned_stereo(tmp_path, trial):
     assert (run / "blind/Reference.wav").is_file()
     assert [p.read_bytes() for p in paths] == originals
     key = read(run / "private/key.json")
-    assert key["sources"][0]["comparison"]["reference_name"] == "Reference"
-    assert "score" in key["sources"][0]["comparison"]
+    assert key["sources"][0]["comparison"]["target"] == "Reference"
     assert key["start_seconds"] == 45
     with pytest.raises(ValueError, match="fresh run"):
         prepare(run, paths[0], [paths[1]], "Retry")
@@ -218,33 +214,6 @@ def test_brief_reaches_listener_and_review(tmp_path, trial, monkeypatch, hidden)
     assert result["outcome"] == "tie"
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="Node is optional for Python-only installs")
-def test_native_audition_shares_only_blind_prompt_and_clips(trial):
-    script = """
-      import {audition} from './mixlab/listen.mjs';
-      const log = [];
-      await audition({cwd: process.cwd(), write: x => log.push(x),
-        emitAudio: async x => log.push(x.startsWith('data:audio/wav;base64,UklG'))}, process.argv[1]);
-      console.log(JSON.stringify(log));
-    """
-    output = subprocess.check_output(
-        ["node", "--input-type=module", "-e", script, str(trial)], cwd=Path(__file__).parents[1]
-    )
-    manifest = read(trial / "blind/manifest.json")
-    assert json.loads(output) == [
-        {
-            "trial": manifest["run_id"],
-            "question": manifest["question"],
-            "aimpoint": manifest["aimpoint"],
-            "hidden_repeat": False,
-        },
-        "A",
-        True,
-        "B",
-        True,
-    ]
-
-
 def test_hybrid_reference_is_audible_only(tmp_path, trial):
     run = tmp_path / "trial"
     base = trial.parent / "tone-0.wav"
@@ -259,8 +228,7 @@ def test_hybrid_reference_is_audible_only(tmp_path, trial):
     assert manifest["aimpoint"]["mode"] == "hybrid"
     assert (run / "blind/Reference.wav").is_file()
     for source in read(run / "private/key.json")["sources"]:
-        assert source["comparison"]["reference_name"] == "Baseline"
-        assert "score" not in source["comparison"]
+        assert source["comparison"]["target"] == "Baseline"
 
 
 @pytest.mark.parametrize(
@@ -328,28 +296,6 @@ def test_integrity_and_incomplete_notes(tmp_path, trial):
     with pytest.raises(ValueError, match="changed"):
         review(run)
     assert not (run / "review.json").exists()
-
-
-def test_missing_bridge_never_loads_a_stale_copy(tmp_path, monkeypatch):
-    (tmp_path / "superrack_mcp_server.py").write_text(
-        "raise AssertionError('loaded a stray MCP server')\n", encoding="utf-8"
-    )
-    monkeypatch.syspath_prepend(str(tmp_path))
-    monkeypatch.setattr("mixlab.BRIDGE", tmp_path / "missing" / "superrack_mcp_server.py")
-    with pytest.raises(SystemExit, match="git submodule update --init"):
-        runpy.run_module("mixlab.superrack")
-
-
-def test_mcp_on_saved_copy(tmp_path):
-    fixture = runpy.run_path(str(BRIDGE.parents[1] / "tests/test_superrack_mcp_server.py"))
-    session = tmp_path / "test #1.sprk"
-    fixture["create_minimal_superrack_db"](session, include_f6=True)
-    original = session.read_bytes()
-    assert rpc()["name"] == "superrack-bridge"
-    report = rpc("inspect_superrack_session", {"path": str(session)})
-    assert report["integrity_check"] == "ok" and report["foreign_key_check_count"] == 0
-    assert report["counts"]["plug"] == 1
-    assert session.read_bytes() == original
 
 
 def test_track_label_is_not_the_last_take(tmp_path):
@@ -439,3 +385,70 @@ def test_reject_unaligned_stems(tmp_path, trial):
             stems=[("0", str(stems))],
         )
     assert not (tmp_path / "trial").exists()
+
+
+def test_harshness_estimate_needs_a_louder_band_not_a_louder_mix(tmp_path):
+    sr = 48_000
+    t = np.arange(sr * 2) / sr
+    voice = 0.1 * np.sin(2 * np.pi * 440 * t) + 0.02 * np.sin(2 * np.pi * 8000 * t)
+    sf.write(tmp_path / "base.wav", voice, sr)
+    sf.write(tmp_path / "louder.wav", voice * 1.8, sr)
+    folder = tmp_path / "stems"
+    folder.mkdir()
+    sf.write(folder / "Lead Vocal.wav", voice * 1.8, sr)
+    run = tmp_path / "run"
+    prepare(run, tmp_path / "base.wav", [tmp_path / "louder.wav"], "Same tone?",
+            stems=[("1", str(folder))])
+    candidate = read(run / "private/key.json")["sources"][1]["comparison"]
+    assert candidate["bus_estimates"] == []
+    assert candidate["changes"]["lufs_delta"] == pytest.approx(5.1, abs=0.1)
+    assert candidate["changes"]["tone_deltas_db"]["low_mids"] == pytest.approx(0, abs=0.2)
+
+
+@pytest.mark.parametrize(
+    "name, bus",
+    [("Lead Vocal", "vocals"), ("Vocal Delay", "fx"), ("BGV 2", "bgv"), ("Kick_In", "drums"),
+     ("Toms", "drums"), ("Keys", "keys"), ("EG1", "guitars"), ("Pastor HH", "speech"),
+     ("Bass DI", "bass"), ("Leg", None)],
+)
+def test_common_stem_names(name, bus):
+    assert next(iter(match_buses(name)), None) == bus
+
+
+def test_folders_and_unrouted_tracks(tmp_path):
+    path = tmp_path / "band.rpp"
+    path.write_text(
+        '<REAPER_PROJECT\n <TRACK\n NAME "Drum Bus"\n ISBUS 1 1\n >\n'
+        ' <TRACK\n NAME Kick\n ISBUS 0 0\n >\n <TRACK\n NAME "Snare"\n ISBUS 2 -1\n >\n'
+        ' <TRACK\n NAME "Spare"\n MAINSEND 0 0\n >\n>\n', encoding="utf-8")
+    info = inspect_reaper(path)
+    assert [(b["name"], b["members"]) for b in info["buses"]] == [("Drum Bus", [2, 3])]
+    assert [n["name"] for n in info["routing_notes"]] == ["Spare"]
+
+
+def test_inspect_saved_superrack_copy(tmp_path):
+    path = tmp_path / "test #1.sprk"
+    db = sqlite3.connect(path)
+    db.executescript("""
+        create table snapshot(id, name); create table chainer(obj_id);
+        create table cluster_type(id, name); create table object(id, obj_type, obj_index);
+        create table snapshot_chainer(chainer_id, snapshot_id, name, preset_name);
+        create table plug(id, chainer_id, slot, plugin_name, plugin_4cc, vendor_name, disabled,
+                          recall_safe, side_chain, ignore_latency);
+        create table snapshot_plugin(plug_id, snapshot_id, preset_id, bypass, mute);
+        create table plugin_preset(id); create table plug_sidechain(plug_id);
+        create table routes(src_asgn_type, dst_asgn_type);
+        create table src_routing_type(id); create table dst_routing_type(id);
+        insert into object values (1, 1, 0), (2, 1, 1);
+        insert into snapshot_chainer values (1, -1, 'Lead Vocal', ''), (2, -1, 'Kick', '');
+        insert into plug values (7, 1, 0, 'F6', '', '', 0, 0, 0, 0), (8, 2, 0, 'C1', '', '', 0, 0, 0, 0);
+    """)
+    db.close()
+    original = path.read_bytes()
+    assert len(inspect(path)["plugins_by_chainer"]) == 2
+    kick = inspect(path, "kick")
+    assert [b["name"] for b in kick["buses"]] == ["Kick"]
+    assert [p["plugin_name"] for p in kick["plugins_by_chainer"]] == ["C1"]
+    assert path.read_bytes() == original
+    with pytest.raises(ValueError, match="sprk"):
+        inspect(Path(__file__))
